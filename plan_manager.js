@@ -144,7 +144,9 @@ const PlanManager = {
         </div>
       </div>
       <div class="bottom-actions">
-        <button class="bottom-btn primary" onclick="PlanManager.startDailyStudy()">开始今日任务</button>
+        <button class="bottom-btn primary" onclick="PlanManager.startDailyStudy()">' +
+          (PlanManager.getTodayStudied().length >= (plan ? plan.dailyGoal : 15) ? '\u{1f389} \u4eca\u65e5\u4efb\u52a1\u5df2\u5b8c\u6210 \u518d\u6765\u4e00\u7ec4' : '\u5f00\u59cb\u4eca\u65e5\u4efb\u52a1') +
+        </button>
         <button class="bottom-btn secondary" onclick="startReview()">复习</button>
       </div>
     `;
