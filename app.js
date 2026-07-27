@@ -375,6 +375,11 @@ async function rateCard(quality) {
   // 记录错题（仅加入，不自动移除；用户手动清除）
   if (quality < 3) {
     await Storage.addWrong(card.id);
+
+  // 璁板綍浠婃棩宸插
+  if (typeof PlanManager !== 'undefined' && studyMode === 'study') {
+    PlanManager.addTodayStudied(card.id);
+  }
   }
 
   // 不背单词式：只要不是「记得/秒杀」，就在本轮继续重复出现
