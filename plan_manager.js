@@ -2,6 +2,28 @@
 const PlanManager = {
   PLAN_KEY: 'network408_plan_v1',
   COMPLETED_KEY: 'network408_plan_completed_v1',
+
+  TODAY_KEY: 'network408_today_studied',
+  getTodayStudied(){
+    try { 
+      const d = JSON.parse(localStorage.getItem(this.TODAY_KEY)); 
+      if (d && d.date === this.todayStr()) return d.cards || [];
+    } catch(e){}
+    return [];
+  },
+  addTodayStudied(cardId){
+    const today = this.todayStr();
+    let d = { date: today, cards: [] };
+    try { d = JSON.parse(localStorage.getItem(this.TODAY_KEY)) || d; } catch(e){}
+    if (d.date !== today) d = { date: today, cards: [] };
+    if (!d.cards.includes(cardId)) d.cards.push(cardId);
+    localStorage.setItem(this.TODAY_KEY, JSON.stringify(d));
+  },
+  getTodayProgress(){
+    const plan = this.getPlan();
+    if (!plan) return { studied: 0, goal: 15 };
+    return { studied: this.getTodayStudied().length, goal: plan.dailyGoal || 15 };
+  },
   getPlan(){ try { return JSON.parse(localStorage.getItem(this.PLAN_KEY)); } catch { return null; } },
   savePlan(p){ localStorage.setItem(this.PLAN_KEY, JSON.stringify(p)); },
   getCompletedDays(){ try { return JSON.parse(localStorage.getItem(this.COMPLETED_KEY)) || []; } catch { return []; } },
@@ -20,13 +42,15 @@ const PlanManager = {
   },
   getDailyCards(p){
     if (!p) return [];
+    const todayStudied = this.getTodayStudied();
     const dueCards=Object.entries(Storage.getAll())
       .filter(([_,s])=>SM2.isDue(s))
       .map(([id])=>KNOWLEDGE_DATA.find(k=>k.id===id))
-      .filter(Boolean);
+      .filter(Boolean)
+      .filter(c => !todayStudied.includes(c.id));
     const newCards=KNOWLEDGE_DATA.filter(k=>{
       const s=Storage.get(k.id);
-      return !s || s.status==='new';
+      return (!s || s.status==='new') && !todayStudied.includes(k.id);
     });
     const goal=p.dailyGoal||15;
     const result=[];
